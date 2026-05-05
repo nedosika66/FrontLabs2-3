@@ -1,0 +1,47 @@
+@use 'variables' as *;
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: $color-bg-base;
+    color: $color-text-main;
+    margin: 0;
+    display: flex;          
+    flex-direction: column;
+    min-height: 100vh;      
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    flex: 1 0 auto;        
+}
+
+.global-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: $color-bg-surface;
+    padding: 15px 50px;
+    border-bottom: 2px solid $color-accent;
+}
+
+.global-nav {
+    display: flex;
+    gap: 25px;
+
+    .nav-link {
+        color: $color-text-muted !important;
+        text-decoration: none;
+        font-weight: 600;
+        &:hover { color: $color-accent !important; }
+    }
+}
+
+.global-footer {
+    flex-shrink: 0;         
+    text-align: center;      
+    padding: 10px 0;
+    background-color: $color-bg-surface;
+    color: $color-text-muted;
+}

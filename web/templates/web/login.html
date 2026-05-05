@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <!-- Основні метадані сторінки -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Назва сторінки -->
+    <title>Вхід у систему - Музична Лабораторія</title>
+
+    <!-- Підключення стилів через Django Static -->
+    <link rel="stylesheet" href="{% static 'style/main.css' %}">
+</head>
+<body>
+
+    <!-- Головне меню сайту -->
+    <header class="global-header">
+        <nav class="global-nav">
+            <a href="{% url 'home' %}" class="nav-link">Головна</a>
+            <a href="{% url 'song_list' %}" class="nav-link">Пісні</a>
+            <a href="{% url 'artist_list' %}" class="nav-link">Артисти</a>
+            <a href="#" class="nav-link">Аналітика</a>
+            <a href="#" class="nav-link">Користувачі</a>
+        </nav>
+
+        <div class="header-actions">
+            <a href="{% url 'login' %}" class="btn-secondary">Увійти</a>
+        </div>
+    </header>
+
+    <!-- Основний блок сторінки входу -->
+    <main class="dialog-container">
+        <section class="login-container">
+
+            <!-- Заголовок форми -->
+            <h1 class="login-title">Вхід у систему</h1>
+
+            <!-- Повідомлення про помилки авторизації від Django -->
+            {% if form.errors %}
+                <div class="alert-error">
+                    Невірний логін або пароль. Спробуйте ще раз.
+                </div>
+            {% endif %}
+
+            <!-- Форма входу -->
+            <form method="post" action="{% url 'login' %}" class="login-form">
+                {% csrf_token %} <!-- ОБОВ'ЯЗКОВО для POST-форм у Django -->
+
+                <!-- Поле для введення логіну -->
+                <div class="form-group">
+                    <label for="id_username">Ім'я користувача</label>
+                    <input type="text" id="id_username" name="username" 
+                           class="form-input {% if form.username.errors %}input-error{% endif %}" 
+                           placeholder="Введіть ваш логін" required>
+                    {% if form.username.errors %}
+                        <span class="validation-message">Це поле є обов'язковим</span>
+                    {% endif %}
+                </div>
+
+                <!-- Поле для введення паролю -->
+                <div class="form-group">
+                    <label for="id_password">Пароль</label>
+                    <input type="password" id="id_password" name="password" 
+                           class="form-input {% if form.password.errors %}input-error{% endif %}" 
+                           placeholder="Введіть ваш пароль" required>
+                </div>
+
+                <!-- Кнопка відправки форми -->
+                <button type="submit" class="btn-primary">Увійти</button>
+                
+                <!-- Приховане поле для перенаправлення після входу -->
+                <input type="hidden" name="next" value="{{ next }}">
+            </form>
+
+        </section>
+    </main>
+
+    <!-- Футер сайту -->
+    <footer class="global-footer">
+        <p>© 2026 Музична Лабораторія. Усі права захищено.</p>
+    </footer>
+
+    <!-- JS тут зазвичай не потрібен для стандартної форми, 
+         але підключаємо для цілісності проекту -->
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

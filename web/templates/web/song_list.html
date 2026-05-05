@@ -1,0 +1,134 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <!-- Базові метадані сторінки -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Назва сторінки у вкладці -->
+    <title>Список пісень - Музична Лабораторія</title>
+
+    <!-- Підключення стилів через Django Static -->
+    <link rel="stylesheet" href="{% static 'style/main.css' %}">
+</head>
+<body>
+
+<!-- Верхнє меню навігації -->
+<header class="global-header">
+    <nav class="global-nav">
+        <a href="{% url 'home' %}" class="nav-link">Головна</a>
+        <a href="{% url 'song_list' %}" class="nav-link">Пісні</a>
+        <a href="{% url 'artist_list' %}" class="nav-link">Артисти</a>
+        <a href="{% url 'dashboard_bokeh' %}" class="nav-link">Аналітика</a>
+    </nav>
+
+    <!-- Кнопка входу/виходу залежно від статусу користувача -->
+    <div class="header-actions">
+        {% if user.is_authenticated %}
+            <span class="user-info">{{ user.username }}</span>
+            <a href="{% url 'logout' %}" class="btn-secondary">Вийти</a>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn-secondary">Увійти</a>
+        {% endif %}
+    </div>
+</header>
+
+<main>
+
+        <!-- Заголовок сторінки -->
+        <header class="page-header">
+            <h2 class="page-title">Список пісень</h2>
+        </header>
+
+        <!-- Форма пошуку пісень або виконавців -->
+        <form action="#" method="get" class="search-form">
+            <input type="text" name="q" class="form-input" placeholder="Пошук пісень або виконавців..." value="{{ query }}">
+            <button type="submit" class="btn-secondary">Пошук</button>
+        </form>
+
+        <!-- Таблиця з усіма піснями -->
+        <section class="table-container">
+            <table
+                class="data-table"
+                data-songs-table
+                data-songs-endpoint="/api/songs/"
+            >
+
+                <!-- Заголовки колонок таблиці -->
+                <thead>
+                    <tr>
+                        <th>
+                            <button type="button" class="sort-link" data-sort-key="song_id">ID <span class="sort-icon">↕</span></button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-link" data-sort-key="title">Назва <span class="sort-icon">↕</span></button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-link" data-sort-key="main_artist">Виконавець <span class="sort-icon">↕</span></button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-link" data-sort-key="album">Альбом <span class="sort-icon">↕</span></button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-link" data-sort-key="release_year">Рік <span class="sort-icon">↕</span></button>
+                        </th>
+                        <th>
+                            <button type="button" class="sort-link" data-sort-key="duration_seconds">Тривалість <span class="sort-icon">↕</span></button>
+                        </th>
+                    </tr>
+                </thead>
+
+                <tbody id="songs-table-body">
+                    {% for s in songs %}
+                        <tr>
+                            <td>{{ s.song_id }}</td>
+                            <td><a class="song-link" href="{% url 'song_detail' s.song_id %}">{{ s.title }}</a></td>
+                            <td>
+                                <a class="bold-link" href="{% url 'artist_detail' s.main_artist.artist_id %}">
+                                    {{ s.main_artist.nickname }}
+                                </a>
+                            </td>
+                            <td>{% if s.album %}{{ s.album.title }}{% endif %}</td>
+                            <td>{{ s.release_year }}</td>
+                            <td>{% if s.duration %}{{ s.duration }}{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center;">Немає пісень</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </section>
+
+        <!-- Навігація по сторінках -->
+        {% if page_obj %}
+            <nav class="pagination-nav">
+                {% if page_obj.has_previous %}
+                    <a class="pagination-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">&laquo; Перша</a>
+                    <a class="pagination-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Попередня</a>
+                {% endif %}
+
+                <span class="current-page">Сторінка {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                    <a class="pagination-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Наступна</a>
+                    <a class="pagination-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">Остання &raquo;</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+
+</main>
+
+<!-- Футер сайту -->
+<footer class="global-footer">
+    <p>© 2026 Музична Лабораторія. Усі права захищено.</p>
+</footer>
+
+<!-- Підключення основного JS файлу (ES modules) -->
+<script type="module" src="{% static 'js/app.js' %}"></script>
+
+</body>
+</html>

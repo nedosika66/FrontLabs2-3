@@ -1,0 +1,130 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Деталі пісні - Музична Лабораторія</title>
+
+    <!-- Підключення основного CSS через Django Static -->
+    <link rel="stylesheet" href="{% static 'style/main.css' %}">
+</head>
+<body>
+
+    <header class="global-header">
+        <nav class="global-nav">
+            <a href="{% url 'home' %}" class="nav-link">Головна</a>
+            <a href="{% url 'song_list' %}" class="nav-link">Пісні</a>
+            <a href="{% url 'artist_list' %}" class="nav-link">Артисти</a>
+            <a href="{% url 'dashboard_bokeh' %}" class="nav-link">Аналітика</a>
+        </nav>
+
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <span class="user-info">{{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn-secondary">Вийти</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-secondary">Увійти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="detail-container">
+
+        <nav class="top-nav">
+            <a href="{% url 'song_list' %}" class="btn-back">← Назад до списку</a>
+        </nav>
+
+        <header class="song-header">
+            <h1 class="song-title" id="song-display-title">{{ song.title }}</h1>
+            <h3 class="song-artist">
+                Виконавець: 
+                <span id="song-artist-container">
+                    <a class="bold-link" href="{% url 'artist_detail' song.main_artist.artist_id %}">
+                        {{ song.main_artist.nickname }}
+                    </a>
+                </span>
+            </h3>
+        </header>
+
+        <section class="song-meta">
+            <div class="meta-item"><strong class="meta-label">Альбом:</strong> <span id="song-album">{% if song.album %}{{ song.album.title }}{% endif %}</span></div>
+            <div class="meta-item"><strong class="meta-label">Жанр:</strong> <span id="song-genre">{% if song.genre %}{{ song.genre.name }}{% endif %}</span></div>
+            <div class="meta-item"><strong class="meta-label">Рік:</strong> <span id="song-year">{{ song.release_year }}</span></div>
+            <div class="meta-item"><strong class="meta-label">Тривалість:</strong> <span id="song-duration">{% if song.duration %}{{ song.duration }}{% endif %}</span></div>
+        </section>
+
+        <hr class="divider">
+
+        <section class="audio-stats-section">
+            <h4 class="section-subtitle">Аудіо Характеристики:</h4>
+            <div class="stats-grid" id="audio-stats-grid">
+                <!-- Картки характеристик (BPM, Key тощо) -->
+            </div>
+        </section>
+
+        <section class="lyrics-section">
+            <h4 class="section-subtitle">Текст пісні:</h4>
+            <article class="lyrics-box" id="song-lyrics">
+                <!-- Текст пісні з бази даних -->
+            </article>
+        </section>
+
+        <hr class="divider">
+
+        <section class="credits-section">
+            <div class="credits-block">
+                <h4 class="section-subtitle">За участі (Feat):</h4>
+                <ul class="credits-list" id="song-features">
+                    <!-- Список запрошених артистів -->
+                </ul>
+            </div>
+
+            <div class="credits-block">
+                <h4 class="section-subtitle">Продюсери:</h4>
+                <ul class="credits-list" id="song-producers">
+                    <!-- Список продюсерів -->
+                </ul>
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <section class="availability-section">
+            <h4 class="section-subtitle">Доступність на платформах:</h4>
+            <table class="availability-table">
+                <thead>
+                    <tr>
+                        <th>Платформа</th>
+                        <th>Статус</th>
+                        <th>Посилання</th>
+                    </tr>
+                </thead>
+                <tbody id="availability-body">
+                    <!-- Дані про стрімінги -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Кнопки дій доступні лише авторизованим користувачам -->
+        <section class="action-buttons">
+            <a href="{% url 'song_edit' song.song_id %}" id="edit-song-link" class="btn-edit">✏ Редагувати</a>
+            
+            <form id="delete-song-form" method="post" class="delete-form" action="{% url 'song_delete' song.song_id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger">🗑 Видалити</button>
+            </form>
+        </section>
+
+        <hr class="divider">
+
+    </main>
+
+    <footer class="global-footer">
+        <p>© 2026 Музична Лабораторія. Усі права захищено.</p>
+    </footer>
+
+    <!-- Підключення JS -->
+    <script type="module" src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

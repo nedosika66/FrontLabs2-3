@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <!-- Базові налаштування сторінки -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Назва сайту у вкладці -->
+    <title>Музична Лабораторія</title>
+
+    <!-- Підключення основного CSS через Django Static -->
+    <link rel="stylesheet" href="{% static 'style/main.css' %}">
+</head>
+<body>
+
+<!-- Верхня панель навігації -->
+<header class="global-header">
+    <nav class="global-nav">
+        <a href="{% url 'home' %}" class="nav-link">Головна</a>
+        <a href="{% url 'song_list' %}" class="nav-link">Пісні</a>
+        <a href="{% url 'artist_list' %}" class="nav-link">Артисти</a>
+        <a href="{% url 'dashboard_bokeh' %}" class="nav-link">Аналітика</a>
+    </nav>
+
+    <!-- Кнопка входу -->
+    <div class="header-actions">
+        <a href="{% url 'login' %}" class="btn-secondary">Увійти</a>
+    </div>
+</header>
+
+<!-- Основний контент сторінки -->
+<main class="main-container">
+
+    <!-- Головний блок з назвою системи -->
+    <section class="hero-section">
+        <h1 class="hero-title">Музична Лабораторія</h1>
+        <p class="hero-subtitle">Система аналізу та управління музичними даними</p>
+
+        <!-- Статистика системи з ID для динамічного завантаження через JS -->
+        <section class="stats-row">
+            <article class="stat-item">
+                <span id="total-songs-count" class="stat-number">{{ total_songs }}</span>
+                <span class="stat-label">Пісень</span>
+            </article>
+
+            <article class="stat-item">
+                <span id="total-artists-count" class="stat-number">{{ total_artists }}</span>
+                <span class="stat-label">Артистів</span>
+            </article>
+
+            <article class="stat-item">
+                <span id="total-albums-count" class="stat-number">{{ total_albums }}</span>
+                <span class="stat-label">Альбомів</span>
+            </article>
+        </section>
+    </section>
+
+    <!-- Блок навігації по основних розділах -->
+    <nav class="nav-grid">
+
+        <!-- Перехід до списку пісень -->
+        <a href="{% url 'song_list' %}" class="nav-card">
+            <span class="nav-title">Список Пісень</span>
+            <span class="nav-desc">Перегляд детальної інформації про кожну пісню</span>
+        </a>
+
+        <!-- Перехід до сторінки артистів -->
+        <a href="{% url 'artist_list' %}" class="nav-card">
+            <span class="nav-title">Список Артистів</span>
+            <span class="nav-desc">Перегляд профілів, фільтрація та сортування виконавців</span>
+        </a>
+
+        <!-- Перехід до аналітики -->
+        <a href="{% url 'dashboard_bokeh' %}" class="nav-card">
+            <span class="nav-title">Аналітика</span>
+            <span class="nav-desc">Інтерактивні графіки та діаграми розподілу даних</span>
+        </a>
+
+    </nav>
+
+</main>
+
+<!-- Нижній футер -->
+<footer class="global-footer">
+    <p>© 2026 Музична Лабораторія. Усі права захищено.</p>
+</footer>
+
+<!-- Підключаємо JS (ES modules) -->
+<script type="module" src="{% static 'js/app.js' %}"></script>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Деталі Артиста - Музична Лабораторія</title>
+    <!-- Підключення основного CSS -->
+    <link rel="stylesheet" href="{% static 'style/main.css' %}">
+</head>
+<body>
+
+    <header class="global-header">
+        <nav class="global-nav">
+            <a href="{% url 'home' %}" class="nav-link">Головна</a>
+            <a href="{% url 'song_list' %}" class="nav-link">Пісні</a>
+            <a href="{% url 'artist_list' %}" class="nav-link">Артисти</a>
+            <a href="{% url 'dashboard_bokeh' %}" class="nav-link">Аналітика</a>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <!-- Секція профілю артиста -->
+        <header class="artist-header">
+            <h1 id="artist-display-name">{{ artist.nickname }}</h1>
+            
+            <section class="artist-info-row">
+                <div class="artist-photo-container">
+                    <div
+                        class="artist-photo-placeholder"
+                        aria-label="artist photo"
+                        style="width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e5e7eb;color:#111827;font-weight:700;font-size:40px;"
+                    >
+                        {{ artist.nickname|first|upper }}
+                    </div>
+                </div>
+                <div class="artist-meta">
+                    <span id="artist-real-name">{{ artist.real_name }}</span> &bull;
+                    <span id="artist-country">{{ artist.country|default:"" }}</span> &bull;
+                    <span id="artist-birth-year">{{ artist.birth_year }}</span>
+                </div>
+            </section>
+
+            <section class="stats-row">
+                <article class="stat-box">
+                    <span class="stat-num" id="artist-albums-count">{{ total_albums }}</span> Альбомів
+                </article>
+                <article class="stat-box">
+                    <span class="stat-num" id="artist-listeners-count">{{ artist.listeners|default:0 }}</span> Слухачів
+                </article>
+            </section>
+        </header>
+
+        <!-- Секція альбомів -->
+        <section class="content-section">
+            <h2 class="section-title">Альбоми</h2>
+            <div class="album-grid" id="artist-albums-container">
+                {% for a in albums %}
+                    <div class="album-card">
+                        <strong class="album-title">{{ a.title }}</strong>
+                        <span class="album-year">{{ a.release_year }}</span>
+                    </div>
+                {% empty %}
+                    <p style="color:#666;">Альбомів не знайдено</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Секція пісень -->
+        <section class="content-section">
+            <h2 class="section-title">Всі пісні</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Назва</th>
+                        <th>Альбом</th>
+                        <th>Рік</th>
+                        <th>Тривалість</th>
+                        <th>Дії</th>
+                    </tr>
+                </thead>
+                <tbody id="artist-songs-table-body">
+                    {% for s in songs %}
+                        <tr>
+                            <td><strong>{{ s.title }}</strong></td>
+                            <td>{% if s.album %}{{ s.album.title }}{% endif %}</td>
+                            <td>{{ s.release_year }}</td>
+                            <td>{% if s.duration %}{{ s.duration }}{% endif %}</td>
+                            <td><a href="{% url 'song_detail' s.song_id %}" class="song-link">Деталі</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align:center;color:#666;">Пісень не знайдено</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <nav class="actions-nav">
+            <a href="{% url 'artist_list' %}" class="btn-back">← До списку артистів</a>
+        </nav>
+    </main>
+
+    <!-- Підключення JS -->
+    <script type="module" src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

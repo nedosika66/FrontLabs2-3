@@ -1,0 +1,89 @@
+{% extends 'web/base.html' %}
+{% block content %}
+
+<div class="dashboard-container" style="max-width: 1000px; margin: 0 auto;">
+    <header class="page-header">
+        <h2 class="page-title">Аналітика</h2>
+    </header>
+
+    <section class="content-section">
+        <form method="get" id="filterForm" class="analytics-form" data-dashboard-filters>
+            <div style="text-align: center; width: 100%;">
+                <label for="filterTypeSelect">Фільтрувати за:</label>
+                <select name="filter_type" id="filterTypeSelect">
+                    <option value="year" {% if filter_type == 'year' %}selected{% endif %}>Роками</option>
+                    <option value="genre" {% if filter_type == 'genre' %}selected{% endif %}>Жанром</option>
+                    <option value="country" {% if filter_type == 'country' %}selected{% endif %}>Країною</option>
+                </select>
+            </div>
+
+            <div id="yearSection" class="filter-section {% if filter_type == 'year' %}active{% endif %}">
+                <div style="text-align: center; margin-bottom: 10px; font-weight: bold;">
+                    <span id="minDisplay">{{ min_year }}</span> — <span id="maxDisplay">{{ max_year }}</span>
+                </div>
+                <div class="range-slider-wrapper">
+                    <div class="slider-track-bg"></div>
+                    <div class="slider-track-fill" id="sliderTrack"></div>
+                    <input type="range" name="min_year" min="1950" max="2025" value="{{ min_year }}" class="range-input" id="inputMin">
+                    <input type="range" name="max_year" min="1950" max="2025" value="{{ max_year }}" class="range-input" id="inputMax">
+                </div>
+            </div>
+
+            <div id="genreSection" class="filter-section {% if filter_type == 'genre' %}active{% endif %}">
+                <select name="genre" id="genreSelect">
+                    <option value="" disabled {% if not selected_genre %}selected{% endif %}>-- Оберіть жанр --</option>
+                    {% for g in all_genres %}<option value="{{ g }}" {% if selected_genre == g %}selected{% endif %}>{{ g }}</option>{% endfor %}
+                </select>
+            </div>
+
+            <div id="countrySection" class="filter-section {% if filter_type == 'country' %}active{% endif %}">
+                 <select name="country" id="countrySelect">
+                    <option value="" disabled {% if not selected_country %}selected{% endif %}>-- Оберіть країну --</option>
+                    {% for c in all_countries %}<option value="{{ c }}" {% if selected_country == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-secondary">Застосувати</button>
+        </form>
+    </section>
+
+    <section class="content-section" data-dashboard-summary style="margin-top: 10px;">
+        <div id="dashboard-load-status" style="margin-bottom: 10px;"></div>
+        <h3 class="section-title" style="margin-bottom: 10px;">Динамічна аналітика</h3>
+        <div class="table-container">
+            <table class="data-table" data-dashboard-table="genres" aria-label="Топ жанрів">
+                <thead>
+                    <tr>
+                        <th><button type="button" class="sort-link" data-sort-key="genre__name">Жанр <span class="sort-icon">↕</span></button></th>
+                        <th><button type="button" class="sort-link" data-sort-key="total_songs">Пісень <span class="sort-icon">↕</span></button></th>
+                    </tr>
+                </thead>
+                <tbody id="dashboard-genres-body"></tbody>
+            </table>
+        </div>
+        <div class="table-container" style="margin-top: 18px;">
+            <table class="data-table" data-dashboard-table="artists" aria-label="Топ артистів">
+                <thead>
+                    <tr>
+                        <th><button type="button" class="sort-link" data-sort-key="nickname">Артист <span class="sort-icon">↕</span></button></th>
+                        <th><button type="button" class="sort-link" data-sort-key="filtered_song_count">Пісень <span class="sort-icon">↕</span></button></th>
+                    </tr>
+                </thead>
+                <tbody id="dashboard-artists-body"></tbody>
+            </table>
+        </div>
+        <div class="table-container" style="margin-top: 18px;">
+            <table class="data-table" data-dashboard-table="albums" aria-label="Топ альбомів">
+                <thead>
+                    <tr>
+                        <th><button type="button" class="sort-link" data-sort-key="title">Альбом <span class="sort-icon">↕</span></button></th>
+                        <th><button type="button" class="sort-link" data-sort-key="filtered_track_count">Треків <span class="sort-icon">↕</span></button></th>
+                    </tr>
+                </thead>
+                <tbody id="dashboard-albums-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

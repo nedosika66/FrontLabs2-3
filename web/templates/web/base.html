@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Музична Лабораторія</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'style/main.css' %}">
+</head>
+<body>
+
+    <header class="global-header">
+        <nav class="global-nav">
+            <a href="{% url 'home' %}" class="nav-link">Головна</a>
+            <a href="{% url 'song_list' %}" class="nav-link">Пісні</a>
+            <a href="{% url 'artist_list' %}" class="nav-link">Артисти</a>
+            <a href="{% url 'dashboard_bokeh' %}" class="nav-link">Аналітика</a>
+        </nav>
+
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <span class="user-info">{{ user.username }}</span>
+                <a href="{% url 'logout' %}" class="btn-secondary">Вийти</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-secondary">Увійти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="main-container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="global-footer">
+        <p>© 2026 Музична Лабораторія. Усі права захищено.</p>
+    </footer>
+
+    <script type="module" src="{% static 'js/app.js' %}"></script>
+
+</body>
+</html>
